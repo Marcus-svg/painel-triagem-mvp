@@ -3,85 +3,139 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel de Triagem de Inscrições — MVP</title>
+  <title>Painel Único de Triagem de Inscrições — MVP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
   <a href="#painel-principal" class="link-pular">Pular para a lista de inscrições</a>
 
-  <div class="container">
-    <header class="cabecalho-principal">
+  <!-- Cabeçalho institucional com degradê suave -->
+  <header class="cabecalho-institucional">
+    <div class="container cabecalho-conteudo">
+      <div class="barra-marca">
+        <div class="marca-grupo">
+          <span class="logo-marca" aria-hidden="true">
+            <i data-lucide="clipboard-check"></i>
+          </span>
+          <span class="nome-instituicao">Associação Comunitária · Central de Triagem</span>
+        </div>
+        <span class="selo-demo">MVP · Dados fictícios</span>
+      </div>
+
       <h1 class="titulo-principal">Painel Único de Triagem de Inscrições</h1>
       <p class="subtitulo">
-        MVP da História Mínima: centralizar pedidos em um só lugar, exibir status claro e confirmar vagas sem duplicidade.
+        Centralize os pedidos recebidos, acompanhe o status de cada vaga e confirme inscrições sem duplicidade.
       </p>
-      <span class="selo-demo">Dados fictícios para teste de usabilidade e piloto</span>
-    </header>
+    </div>
+  </header>
 
-    <main id="painel-principal">
-      <!-- Bloco 1: Registro de pedido (CA1: entra imediatamente como pendente) -->
-      <section class="card" aria-labelledby="titulo-novo-pedido">
-        <h2 id="titulo-novo-pedido" class="titulo-secao">Registrar pedido de inscrição</h2>
-        <form id="formulario-inscricao" class="formulario-grid" novalidate>
-          <div class="grupo-campo">
-            <label for="campo-codigo-participante" class="rotulo-campo">Código do participante</label>
-            <input
-              type="text"
-              id="campo-codigo-participante"
-              class="campo-texto"
-              name="participantCode"
-              placeholder="Ex.: P06"
-              required
-              autocomplete="off"
-            />
-          </div>
+  <main id="painel-principal" class="container">
+    <!-- Bloco 1: Registro de pedido (CA1: entra imediatamente como pendente) -->
+    <section class="card" aria-labelledby="titulo-novo-pedido">
+      <h2 id="titulo-novo-pedido" class="titulo-secao">Registrar pedido de inscrição</h2>
+      <form id="formulario-inscricao" class="formulario-grid" novalidate>
+        <div class="grupo-campo">
+          <label for="campo-codigo-participante" class="rotulo-campo">Código do participante</label>
+          <input
+            type="text"
+            id="campo-codigo-participante"
+            class="campo-texto"
+            name="participantCode"
+            placeholder="Ex.: P06"
+            required
+            autocomplete="off"
+            aria-describedby="erro-codigo"
+          />
+          <span id="erro-codigo" class="mensagem-erro oculto" role="alert">
+            <i data-lucide="alert-circle" class="icone-inline"></i>
+            <span id="texto-erro-codigo"></span>
+          </span>
+        </div>
 
-          <div class="grupo-campo">
-            <label for="selecao-atividade" class="rotulo-campo">Atividade / Turma</label>
-            <select id="selecao-atividade" class="campo-selecao" name="activity">
-              <option value="Oficina de Informática Básica">Oficina de Informática Básica</option>
-              <option value="Roda de Leitura Comunitária">Roda de Leitura Comunitária</option>
-              <option value="Reforço Escolar — Sábado">Reforço Escolar — Sábado</option>
-            </select>
-          </div>
+        <div class="grupo-campo">
+          <label for="selecao-atividade" class="rotulo-campo">Atividade / Turma</label>
+          <select id="selecao-atividade" class="campo-selecao" name="activity">
+            <option value="Oficina de Informática Básica">Oficina de Informática Básica</option>
+            <option value="Roda de Leitura Comunitária">Roda de Leitura Comunitária</option>
+            <option value="Reforço Escolar — Sábado">Reforço Escolar — Sábado</option>
+          </select>
+        </div>
 
-          <div class="grupo-campo grupo-campo-acao">
-            <button type="submit" class="btn btn-primario">Adicionar à lista</button>
-          </div>
-        </form>
-      </section>
+        <div class="grupo-campo grupo-campo-acao">
+          <button type="submit" class="btn btn-primario" aria-label="Adicionar pedido de inscrição à lista">
+            <i data-lucide="plus-circle" class="icone-btn"></i>
+            <span>Adicionar à lista</span>
+          </button>
+        </div>
+      </form>
+    </section>
 
-      <!-- Região de status acessível (WCAG 4.1.3 Status Messages + foco controlado por teclado) -->
-      <div id="feedback-status" class="banner-status oculto" role="status" aria-live="polite" tabindex="-1"></div>
-
-      <!-- Bloco 2: Painel unificado com status e confirmação em 1 clique -->
-      <section class="card" aria-labelledby="titulo-lista">
-        <div class="barra-ferramentas">
-          <div>
-            <h2 id="titulo-lista" class="titulo-secao titulo-secao-compacto">Pedidos recebidos</h2>
-            <div class="contadores" aria-label="Resumo das inscrições">
-              <span class="pilula-contador" id="contador-pendentes">Pendentes: 0</span>
-              <span class="pilula-contador" id="contador-confirmadas">Confirmadas: 0</span>
+    <!-- Bloco 2: Painel unificado com contadores, filtros e lista alinhada -->
+    <section class="card" aria-labelledby="titulo-lista">
+      <div class="barra-ferramentas">
+        <div class="cabecalho-lista">
+          <h2 id="titulo-lista" class="titulo-secao titulo-secao-compacto">Pedidos recebidos</h2>
+          <div class="contadores" aria-label="Resumo das inscrições">
+            <div class="selo-contador contador-pendente">
+              <i data-lucide="clock" class="icone-contador"></i>
+              <span class="numero-contador" id="contador-pendentes">0</span>
+              <span class="rotulo-contador">Pendentes</span>
             </div>
-          </div>
-
-          <div class="grupo-filtros" role="group" aria-label="Filtrar inscrições por status">
-            <button type="button" class="btn btn-filtro" data-filter="todos" aria-pressed="true">Todas</button>
-            <button type="button" class="btn btn-filtro" data-filter="pendente" aria-pressed="false">Pendentes</button>
-            <button type="button" class="btn btn-filtro" data-filter="confirmado" aria-pressed="false">Confirmadas</button>
+            <div class="selo-contador contador-confirmada">
+              <i data-lucide="check-circle-2" class="icone-contador"></i>
+              <span class="numero-contador" id="contador-confirmadas">0</span>
+              <span class="rotulo-contador">Confirmadas</span>
+            </div>
           </div>
         </div>
 
-        <ul id="lista-inscricoes" class="lista-inscricoes"></ul>
-      </section>
-    </main>
+        <div class="grupo-filtros" role="group" aria-label="Filtrar inscrições por status">
+          <button type="button" class="btn btn-filtro" data-filter="todos" aria-pressed="true" aria-label="Mostrar todas as inscrições">
+            Todas
+          </button>
+          <button type="button" class="btn btn-filtro" data-filter="pendente" aria-pressed="false" aria-label="Filtrar apenas inscrições pendentes">
+            Pendentes
+          </button>
+          <button type="button" class="btn btn-filtro" data-filter="confirmado" aria-pressed="false" aria-label="Filtrar apenas inscrições confirmadas">
+            Confirmadas
+          </button>
+        </div>
+      </div>
 
-    <footer class="rodape-principal">
+      <ul id="lista-inscricoes" class="lista-inscricoes"></ul>
+    </section>
+  </main>
+
+  <footer class="container rodape-principal">
+    <p class="texto-rodape">
       Fora do escopo desta versão (não objetivos): login de usuário, integração de pagamento, envio automático de SMS e emissão de certificados.
-    </footer>
+    </p>
+    <button type="button" id="botao-resetar" class="btn btn-secundario" aria-label="Restaurar dados fictícios de exemplo">
+      <i data-lucide="rotate-ccw" class="icone-btn"></i>
+      <span>Restaurar exemplo</span>
+    </button>
+  </footer>
+
+  <!-- Toast de feedback dinâmico (WCAG 4.1.3 Status Messages) -->
+  <div id="toast-feedback" class="toast oculto" role="status" aria-live="polite" tabindex="-1">
+    <i data-lucide="check-circle-2" class="icone-toast"></i>
+    <span id="texto-toast" class="texto-toast"></span>
+    <button type="button" id="botao-desfazer" class="btn btn-desfazer oculto" aria-label="Desfazer última confirmação">
+      <i data-lucide="undo-2" class="icone-btn"></i>
+      <span>Desfazer</span>
+    </button>
+    <button type="button" id="botao-fechar-toast" class="btn-fechar-toast" aria-label="Fechar notificação">
+      <i data-lucide="x" class="icone-btn"></i>
+    </button>
   </div>
 
   <script>
+    const CHAVE_STORAGE = "painel_triagem_mvp_v2";
+
     // Base fictícia inicial (sem nenhum dado pessoal real)
     const inscricoesIniciais = [
       {
@@ -131,19 +185,57 @@
       }
     ];
 
-    let inscricoes = [...inscricoesIniciais];
+    function carregarInscricoes() {
+      try {
+        const salvo = localStorage.getItem(CHAVE_STORAGE);
+        if (salvo) {
+          const parsed = JSON.parse(salvo);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (erro) {
+        // Fallback silencioso
+      }
+      return inscricoesIniciais.map(item => ({ ...item }));
+    }
+
+    function salvarInscricoes() {
+      try {
+        localStorage.setItem(CHAVE_STORAGE, JSON.stringify(inscricoes));
+      } catch (erro) {
+        // Ignora falha em modo privado restrito
+      }
+    }
+
+    let inscricoes = carregarInscricoes();
     let filtroAtual = "todos";
+    let ultimoIdConfirmado = null;
+    let idDestaqueTemporario = null;
+    let timerToast = null;
+    let timerDestaque = null;
 
     const listaInscricoesEl = document.getElementById("lista-inscricoes");
     const contadorPendentesEl = document.getElementById("contador-pendentes");
     const contadorConfirmadasEl = document.getElementById("contador-confirmadas");
-    const feedbackStatusEl = document.getElementById("feedback-status");
+    const toastEl = document.getElementById("toast-feedback");
+    const textoToastEl = document.getElementById("texto-toast");
+    const botaoDesfazerEl = document.getElementById("botao-desfazer");
+    const botaoFecharToastEl = document.getElementById("botao-fechar-toast");
+    const botaoResetarEl = document.getElementById("botao-resetar");
     const formularioInscricao = document.getElementById("formulario-inscricao");
     const campoCodigoParticipante = document.getElementById("campo-codigo-participante");
+    const erroCodigoEl = document.getElementById("erro-codigo");
+    const textoErroCodigoEl = document.getElementById("texto-erro-codigo");
     const selecaoAtividade = document.getElementById("selecao-atividade");
     const botoesFiltro = document.querySelectorAll(".btn-filtro");
 
-    // Formata data/hora atual no padrão brasileiro
+    function atualizarIcones() {
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
     function obterDataHoraAtual() {
       const agora = new Date();
       const dia = String(agora.getDate()).padStart(2, "0");
@@ -154,66 +246,132 @@
       return `${dia}/${mes}/${ano} ${horas}:${minutos}`;
     }
 
-    // Exibe mensagem de status acessível e mantém o foco previsível no teclado
-    function exibirFeedback(mensagem) {
-      feedbackStatusEl.textContent = mensagem;
-      feedbackStatusEl.classList.remove("oculto");
-      feedbackStatusEl.focus();
+    function mostrarErroCampo(mensagem) {
+      campoCodigoParticipante.classList.add("campo-invalido");
+      campoCodigoParticipante.setAttribute("aria-invalid", "true");
+      textoErroCodigoEl.textContent = mensagem;
+      erroCodigoEl.classList.remove("oculto");
+      atualizarIcones();
+      campoCodigoParticipante.focus();
     }
 
-    // Atualiza contadores de resumo
+    function limparErroCampo() {
+      campoCodigoParticipante.classList.remove("campo-invalido");
+      campoCodigoParticipante.removeAttribute("aria-invalid");
+      erroCodigoEl.classList.add("oculto");
+    }
+
+    function exibirToast(mensagem, permitirDesfazer = false) {
+      clearTimeout(timerToast);
+      textoToastEl.textContent = mensagem;
+
+      if (permitirDesfazer) {
+        botaoDesfazerEl.classList.remove("oculto");
+      } else {
+        botaoDesfazerEl.classList.add("oculto");
+      }
+
+      toastEl.classList.remove("oculto");
+      atualizarIcones();
+      toastEl.focus();
+
+      timerToast = setTimeout(() => {
+        toastEl.classList.add("oculto");
+      }, 6000);
+    }
+
+    function destacarItemTemporariamente(idItem) {
+      clearTimeout(timerDestaque);
+      idDestaqueTemporario = idItem;
+      timerDestaque = setTimeout(() => {
+        idDestaqueTemporario = null;
+        const cardDestacado = document.querySelector(".item-destaque");
+        if (cardDestacado) {
+          cardDestacado.classList.remove("item-destaque");
+        }
+      }, 2600);
+    }
+
     function atualizarContadores() {
       const totalPendentes = inscricoes.filter(item => item.status === "pendente").length;
       const totalConfirmadas = inscricoes.filter(item => item.status === "confirmado").length;
-      contadorPendentesEl.textContent = `Pendentes: ${totalPendentes}`;
-      contadorConfirmadasEl.textContent = `Confirmadas: ${totalConfirmadas}`;
+      contadorPendentesEl.textContent = totalPendentes;
+      contadorConfirmadasEl.textContent = totalConfirmadas;
     }
 
-    // Renderiza a lista unificada respeitando o filtro ativo
     function renderizarInscricoes() {
       atualizarContadores();
       listaInscricoesEl.innerHTML = "";
 
-      const listaFiltrada = inscricoes.filter(item => {
-        if (filtroAtual === "todos") return true;
-        return item.status === filtroAtual;
-      });
+      const listaFiltrada = inscricoes
+        .filter(item => {
+          if (filtroAtual === "todos") return true;
+          return item.status === filtroAtual;
+        })
+        .sort((a, b) => {
+          if (a.status === b.status) return 0;
+          return a.status === "pendente" ? -1 : 1;
+        });
 
       if (listaFiltrada.length === 0) {
-        const itemVazio = document.createElement("li");
-        itemVazio.className = "item-vazio";
-        itemVazio.textContent = "Nenhuma inscrição encontrada neste filtro.";
-        listaInscricoesEl.appendChild(itemVazio);
+        const estadoVazio = document.createElement("li");
+        estadoVazio.className = "estado-vazio";
+        const textoFiltro =
+          filtroAtual === "pendente"
+            ? "Não há nenhuma inscrição pendente no momento."
+            : "Nenhuma inscrição encontrada neste filtro.";
+
+        estadoVazio.innerHTML = `
+          <i data-lucide="inbox" class="icone-vazio"></i>
+          <p class="titulo-vazio">${textoFiltro}</p>
+          <p class="descricao-vazio">Use os botões acima para alternar a visualização ou registre um novo pedido.</p>
+        `;
+        listaInscricoesEl.appendChild(estadoVazio);
+        atualizarIcones();
         return;
       }
 
       listaFiltrada.forEach(item => {
         const itemLista = document.createElement("li");
-        itemLista.className = "item-inscricao";
-
         const estaConfirmado = item.status === "confirmado";
+        const classeDestaque = item.id === idDestaqueTemporario ? " item-destaque" : "";
+
+        itemLista.className = `item-inscricao${classeDestaque}`;
+
         const classeSelo = estaConfirmado ? "status-confirmado" : "status-pendente";
-        const textoStatus = estaConfirmado ? "✓ Confirmada" : "⏳ Pendente";
+        const iconeStatus = estaConfirmado ? "check-circle-2" : "clock";
+        const textoStatus = estaConfirmado ? "Confirmada" : "Pendente";
 
         const htmlAuditoria = estaConfirmado
           ? `<p class="nota-auditoria">Confirmada por ${item.confirmadaPor} em ${item.confirmadaEm}</p>`
-          : "";
+          : `<p class="nota-aguardando">Aguardando validação da triagem</p>`;
 
         const htmlBotaoAcao = estaConfirmado
-          ? `<button type="button" class="btn btn-confirmado" disabled aria-label="Inscrição ${item.codigoParticipante} já confirmada">Já confirmada</button>`
-          : `<button type="button" class="btn btn-confirmar" data-confirmar-id="${item.id}" aria-label="Confirmar inscrição de ${item.codigoParticipante}">Confirmar vaga</button>`;
+          ? `<button type="button" class="btn btn-confirmado" disabled aria-label="Inscrição ${item.codigoParticipante} já confirmada">
+               <i data-lucide="check-check" class="icone-btn"></i>
+               <span>Já confirmada</span>
+             </button>`
+          : `<button type="button" class="btn btn-primario" data-confirmar-id="${item.id}" aria-label="Confirmar vaga de ${item.codigoParticipante}">
+               <i data-lucide="check" class="icone-btn"></i>
+               <span>Confirmar vaga</span>
+             </button>`;
 
         itemLista.innerHTML = `
-          <div class="info-item">
-            <div class="cabecalho-item">
-              <span class="codigo-participante">${item.codigoParticipante}</span>
-              <span class="selo-status ${classeSelo}">${textoStatus}</span>
-            </div>
-            <p class="meta-item"><strong>Atividade:</strong> ${item.atividade}</p>
-            <p class="meta-item"><strong>Recebida em:</strong> ${item.recebidaEm} · <strong>Protocolo:</strong> ${item.id}</p>
+          <div class="coluna-identificacao">
+            <span class="codigo-participante">${item.codigoParticipante}</span>
+            <span class="selo-status ${classeSelo}">
+              <i data-lucide="${iconeStatus}" class="icone-status"></i>
+              <span>${textoStatus}</span>
+            </span>
+          </div>
+
+          <div class="coluna-detalhes">
+            <p class="atividade-item">${item.atividade}</p>
+            <p class="meta-item">Recebida em ${item.recebidaEm} · Protocolo <strong>${item.id}</strong></p>
             ${htmlAuditoria}
           </div>
-          <div class="acao-item">
+
+          <div class="coluna-acao">
             ${htmlBotaoAcao}
           </div>
         `;
@@ -221,16 +379,16 @@
         listaInscricoesEl.appendChild(itemLista);
       });
 
-      // Conecta evento de confirmação em 1 clique
       document.querySelectorAll("[data-confirmar-id]").forEach(botao => {
         botao.addEventListener("click", () => {
           const idAlvo = botao.getAttribute("data-confirmar-id");
           confirmarInscricao(idAlvo);
         });
       });
+
+      atualizarIcones();
     }
 
-    // Altera status para confirmado sem duplicar registro
     function confirmarInscricao(idInscricao) {
       const itemAlvo = inscricoes.find(item => item.id === idInscricao);
       if (!itemAlvo || itemAlvo.status === "confirmado") return;
@@ -238,20 +396,66 @@
       itemAlvo.status = "confirmado";
       itemAlvo.confirmadaPor = "Triagem (T1)";
       itemAlvo.confirmadaEm = obterDataHoraAtual();
+      ultimoIdConfirmado = itemAlvo.id;
 
+      destacarItemTemporariamente(itemAlvo.id);
+      salvarInscricoes();
       renderizarInscricoes();
-      exibirFeedback(`Inscrição ${itemAlvo.codigoParticipante} (${itemAlvo.id}) confirmada por Triagem (T1) em ${itemAlvo.confirmadaEm}.`);
+      exibirToast(
+        `Inscrição ${itemAlvo.codigoParticipante} (${itemAlvo.id}) confirmada por Triagem (T1).`,
+        true
+      );
     }
 
-    // Impede duplicidade de código + atividade no cadastro
+    botaoDesfazerEl.addEventListener("click", () => {
+      if (!ultimoIdConfirmado) return;
+      const itemAlvo = inscricoes.find(item => item.id === ultimoIdConfirmado);
+      if (!itemAlvo) return;
+
+      itemAlvo.status = "pendente";
+      itemAlvo.confirmadaPor = null;
+      itemAlvo.confirmadaEm = null;
+      const idRestaurado = itemAlvo.id;
+      ultimoIdConfirmado = null;
+
+      destacarItemTemporariamente(idRestaurado);
+      salvarInscricoes();
+      renderizarInscricoes();
+      exibirToast(`Confirmação desfeita: ${itemAlvo.codigoParticipante} voltou para Pendente.`, false);
+    });
+
+    botaoFecharToastEl.addEventListener("click", () => {
+      clearTimeout(timerToast);
+      toastEl.classList.add("oculto");
+    });
+
+    botaoResetarEl.addEventListener("click", () => {
+      inscricoes = inscricoesIniciais.map(item => ({ ...item }));
+      ultimoIdConfirmado = null;
+      idDestaqueTemporario = null;
+      filtroAtual = "todos";
+      limparErroCampo();
+      botoesFiltro.forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-filter") === "todos"));
+      });
+      salvarInscricoes();
+      renderizarInscricoes();
+      exibirToast("Base fictícia inicial restaurada (5 pedidos).", false);
+    });
+
+    campoCodigoParticipante.addEventListener("input", () => {
+      if (campoCodigoParticipante.classList.contains("campo-invalido")) {
+        limparErroCampo();
+      }
+    });
+
     formularioInscricao.addEventListener("submit", evento => {
       evento.preventDefault();
       const codigoBruto = campoCodigoParticipante.value.trim().toUpperCase();
       const atividadeSelecionada = selecaoAtividade.value;
 
       if (!codigoBruto) {
-        exibirFeedback("Informe um código de participante (ex.: P06) para adicionar o pedido.");
-        campoCodigoParticipante.focus();
+        mostrarErroCampo("Informe um código de participante (ex.: P06) para adicionar.");
         return;
       }
 
@@ -260,9 +464,11 @@
       );
 
       if (duplicadoEncontrado) {
-        exibirFeedback(`Pedido duplicado bloqueado: ${codigoBruto} já possui inscrição registrada em "${atividadeSelecionada}".`);
+        mostrarErroCampo(`O código ${codigoBruto} já está inscrito em "${atividadeSelecionada}".`);
         return;
       }
+
+      limparErroCampo();
 
       const proximoNumero = String(inscricoes.length + 1).padStart(3, "0");
       const novaInscricao = {
@@ -277,11 +483,12 @@
 
       inscricoes.unshift(novaInscricao);
       campoCodigoParticipante.value = "";
+      destacarItemTemporariamente(novaInscricao.id);
+      salvarInscricoes();
       renderizarInscricoes();
-      exibirFeedback(`Pedido ${novaInscricao.codigoParticipante} adicionado com status Pendente (${novaInscricao.id}).`);
+      exibirToast(`Pedido ${novaInscricao.codigoParticipante} (${novaInscricao.id}) adicionado como Pendente.`, false);
     });
 
-    // Filtros de visualização
     botoesFiltro.forEach(botao => {
       botao.addEventListener("click", () => {
         filtroAtual = botao.getAttribute("data-filter");
@@ -290,7 +497,7 @@
       });
     });
 
-    // Inicializa painel
+    window.addEventListener("load", atualizarIcones);
     renderizarInscricoes();
   </script>
 </body>
