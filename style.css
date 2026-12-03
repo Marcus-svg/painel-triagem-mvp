@@ -39,7 +39,8 @@ body {
 /* Foco visível para navegação exclusivamente por teclado */
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+.banner-status:focus {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -237,8 +238,11 @@ select:focus-visible {
   gap: 0.5rem;
 }
 
-/* Banner de feedback dinâmico */
+/* Banner de feedback dinâmico (fixo no topo ao rolar, visível mesmo em zoom 200%) */
 .banner-status {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 50;
   padding: 0.85rem 1rem;
   border-radius: 6px;
   margin-bottom: 1rem;
@@ -246,6 +250,7 @@ select:focus-visible {
   border-left: 5px solid var(--accent-primary);
   background-color: #eff6ff;
   color: #1e3a8a;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
 }
 
 .oculto {
