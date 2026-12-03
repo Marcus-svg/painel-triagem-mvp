@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Triagem de Inscrições — MVP</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --border-color: #cbd5e1;
+      --accent-primary: #1d4ed8;
+      --accent-primary-hover: #1e40af;
+      --focus-ring: #f59e0b;
+
+      /* Cores de status com contraste WCAG AAA/AA */
+      --pending-bg: #fef3c7;
+      --pending-text: #78350f;
+      --pending-border: #d97706;
+
+      --confirmed-bg: #dcfce7;
+      --confirmed-text: #14532d;
+      --confirmed-border: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.25rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      font-size: 1rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Link de pular para o conteúdo principal (Acessibilidade por teclado) */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--text-primary);
+      color: #ffffff;
+      padding: 0.75rem 1rem;
+      z-index: 100;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+      outline: 3px solid var(--focus-ring);
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 0.35rem 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .badge-demo {
+      display: inline-block;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    /* Foco bem visível para navegação só por teclado */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin: 0 0 1rem 0;
+    }
+
+    /* Formulário mínimo de registro (refluxo garantido em 200% de zoom) */
+    .form-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      flex: 1 1 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"],
+    select {
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border: 2px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 1rem;
+      color: var(--text-primary);
+      background: #ffffff;
+      width: 100%;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0.6rem 1.1rem;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .btn-confirm {
+      background-color: #15803d;
+      color: #ffffff;
+      width: 100%;
+    }
+
+    .btn-confirm:hover {
+      background-color: #166534;
+    }
+
+    .btn-confirmed-state {
+      background-color: #f1f5f9;
+      color: #334155;
+      border-color: #94a3b8;
+      cursor: default;
+      width: 100%;
+    }
+
+    /* Barra de resumo e filtro simples */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .counters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-weight: 600;
+    }
+
+    .counter-pill {
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn-filter {
+      min-height: 44px;
+      padding: 0.4rem 0.9rem;
+      background: #ffffff;
+      color: var(--text-primary);
+      border: 2px solid var(--border-color);
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-filter[aria-pressed="true"] {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+    }
+
+    /* Região de feedback dinâmico (visível e anunciada por leitor de tela) */
+    .live-banner {
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      border-left: 5px solid var(--accent-primary);
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+
+    .live-banner.hidden {
+      display: none;
+    }
+
+    /* Lista unificada em cards responsivos (melhor que tabela larga em 200% zoom) */
+    .registration-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .registration-item {
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem;
+      background: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .item-info {
+      flex: 1 1 260px;
+    }
+
+    .item-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .participant-code {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 2px solid;
+    }
+
+    .status-pendente {
+      background-color: var(--pending-bg);
+      color: var(--pending-text);
+      border-color: var(--pending-border);
+    }
+
+    .status-confirmado {
+      background-color: var(--confirmed-bg);
+      color: var(--confirmed-text);
+      border-color: var(--confirmed-border);
+    }
+
+    .item-meta {
+      margin: 0.2rem 0 0 0;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .audit-note {
+      margin: 0.35rem 0 0 0;
+      font-size: 0.9rem;
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .item-action {
+      flex: 0 1 220px;
+      min-width: 190px;
+    }
+
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <a href="#painel-principal" class="skip-link">Pular para a lista de inscrições</a>
+
+  <div class="container">
+    <header>
+      <h1>Painel Único de Triagem de Inscrições</h1>
+      <p class="subtitle">
+        MVP da História Mínima: centralizar pedidos em um só lugar, exibir status claro e confirmar vagas sem duplicidade.
+      </p>
+      <span class="badge-demo">Dados fictícios para teste de usabilidade e piloto</span>
+    </header>
+
+    <main id="painel-principal">
+      <!-- Bloco 1: Registro de pedido (CA1: entra imediatamente como pendente) -->
+      <section class="card" aria-labelledby="titulo-novo-pedido">
+        <h2 id="titulo-novo-pedido">Registrar pedido de inscrição</h2>
+        <form id="registrationForm" class="form-grid" novalidate>
+          <div class="form-group">
+            <label for="participantCodeInput">Código do participante</label>
+            <input
+              type="text"
+              id="participantCodeInput"
+              name="participantCode"
+              placeholder="Ex.: P06"
+              required
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="activitySelect">Atividade / Turma</label>
+            <select id="activitySelect" name="activity">
+              <option value="Oficina de Informática Básica">Oficina de Informática Básica</option>
+              <option value="Roda de Leitura Comunitária">Roda de Leitura Comunitária</option>
+              <option value="Reforço Escolar — Sábado">Reforço Escolar — Sábado</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="flex: 0 1 200px;">
+            <button type="submit" class="btn btn-primary">Adicionar à lista</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Região de status acessível (WCAG 4.1.3 Status Messages) -->
+      <div id="statusFeedback" class="live-banner hidden" role="status" aria-live="polite"></div>
+
+      <!-- Bloco 2: Painel unificado com status e confirmação em 1 clique -->
+      <section class="card" aria-labelledby="titulo-lista">
+        <div class="toolbar">
+          <div>
+            <h2 id="titulo-lista" style="margin-bottom: 0.4rem;">Pedidos recebidos</h2>
+            <div class="counters" aria-label="Resumo das inscrições">
+              <span class="counter-pill" id="pendingCount">Pendentes: 0</span>
+              <span class="counter-pill" id="confirmedCount">Confirmadas: 0</span>
+            </div>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Filtrar inscrições por status">
+            <button type="button" class="btn-filter" data-filter="todos" aria-pressed="true">Todas</button>
+            <button type="button" class="btn-filter" data-filter="pendente" aria-pressed="false">Pendentes</button>
+            <button type="button" class="btn-filter" data-filter="confirmado" aria-pressed="false">Confirmadas</button>
+          </div>
+        </div>
+
+        <ul id="registrationList" class="registration-list"></ul>
+      </section>
+    </main>
+
+    <footer>
+      Fora do escopo desta versão (não objetivos): login de usuário, integração de pagamento, envio automático de SMS e emissão de certificados.
+    </footer>
+  </div>
+
+  <script>
+    // Base fictícia inicial (sem nenhum dado pessoal real)
+    const initialRegistrations = [
+      {
+        id: "REG-001",
+        participantCode: "P01",
+        activity: "Oficina de Informática Básica",
+        submittedAt: "01/12/2026 09:15",
+        status: "pendente",
+        confirmedBy: null,
+        confirmedAt: null
+      },
+      {
+        id: "REG-002",
+        participantCode: "P02",
+        activity: "Roda de Leitura Comunitária",
+        submittedAt: "01/12/2026 14:40",
+        status: "confirmado",
+        confirmedBy: "Triagem (T1)",
+        confirmedAt: "01/12/2026 15:02"
+      },
+      {
+        id: "REG-003",
+        participantCode: "P03",
+        activity: "Oficina de Informática Básica",
+        submittedAt: "02/12/2026 10:05",
+        status: "pendente",
+        confirmedBy: null,
+        confirmedAt: null
+      },
+      {
+        id: "REG-004",
+        participantCode: "P04",
+        activity: "Reforço Escolar — Sábado",
+        submittedAt: "02/12/2026 16:22",
+        status: "pendente",
+        confirmedBy: null,
+        confirmedAt: null
+      },
+      {
+        id: "REG-005",
+        participantCode: "P05",
+        activity: "Reforço Escolar — Sábado",
+        submittedAt: "03/12/2026 08:10",
+        status: "confirmado",
+        confirmedBy: "Triagem (T1)",
+        confirmedAt: "03/12/2026 08:30"
+      }
+    ];
+
+    let registrations = [...initialRegistrations];
+    let currentFilter = "todos";
+
+    const registrationListElement = document.getElementById("registrationList");
+    const pendingCountElement = document.getElementById("pendingCount");
+    const confirmedCountElement = document.getElementById("confirmedCount");
+    const statusFeedbackElement = document.getElementById("statusFeedback");
+    const registrationForm = document.getElementById("registrationForm");
+    const participantCodeInput = document.getElementById("participantCodeInput");
+    const activitySelect = document.getElementById("activitySelect");
+    const filterButtons = document.querySelectorAll(".btn-filter");
+
+    // Formata data/hora atual no padrão brasileiro
+    function getCurrentTimestamp() {
+      const now = new Date();
+      const day = String(now.getDate()).padStart(2, "0");
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const year = now.getFullYear();
+      const hours = String(now.getHours()).padStart(2, "0");
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      return `${day}/${month}/${year} ${hours}:${minutes}`;
+    }
+
+    // Exibe mensagem de status acessível
+    function showFeedback(message) {
+      statusFeedbackElement.textContent = message;
+      statusFeedbackElement.classList.remove("hidden");
+    }
+
+    // Atualiza contadores de resumo
+    function updateCounters() {
+      const pendingTotal = registrations.filter(item => item.status === "pendente").length;
+      const confirmedTotal = registrations.filter(item => item.status === "confirmado").length;
+      pendingCountElement.textContent = `Pendentes: ${pendingTotal}`;
+      confirmedCountElement.textContent = `Confirmadas: ${confirmedTotal}`;
+    }
+
+    // Renderiza a lista unificada respeitando o filtro ativo
+    function renderRegistrations() {
+      updateCounters();
+      registrationListElement.innerHTML = "";
+
+      const filteredList = registrations.filter(item => {
+        if (currentFilter === "todos") return true;
+        return item.status === currentFilter;
+      });
+
+      if (filteredList.length === 0) {
+        const emptyItem = document.createElement("li");
+        emptyItem.textContent = "Nenhuma inscrição encontrada neste filtro.";
+        emptyItem.style.padding = "1rem";
+        registrationListElement.appendChild(emptyItem);
+        return;
+      }
+
+      filteredList.forEach(item => {
+        const listItem = document.createElement("li");
+        listItem.className = "registration-item";
+
+        const isConfirmed = item.status === "confirmado";
+        const badgeClass = isConfirmed ? "status-confirmado" : "status-pendente";
+        const statusLabel = isConfirmed ? "✓ Confirmada" : "⏳ Pendente";
+
+        const auditHtml = isConfirmed
+          ? `<p class="audit-note">Confirmada por ${item.confirmedBy} em ${item.confirmedAt}</p>`
+          : "";
+
+        const actionButtonHtml = isConfirmed
+          ? `<button type="button" class="btn btn-confirmed-state" disabled aria-label="Inscrição ${item.participantCode} já confirmada">Já confirmada</button>`
+          : `<button type="button" class="btn btn-confirm" data-confirm-id="${item.id}" aria-label="Confirmar inscrição de ${item.participantCode}">Confirmar vaga</button>`;
+
+        listItem.innerHTML = `
+          <div class="item-info">
+            <div class="item-header">
+              <span class="participant-code">${item.participantCode}</span>
+              <span class="status-badge ${badgeClass}">${statusLabel}</span>
+            </div>
+            <p class="item-meta"><strong>Atividade:</strong> ${item.activity}</p>
+            <p class="item-meta"><strong>Recebida em:</strong> ${item.submittedAt} · <strong>Protocolo:</strong> ${item.id}</p>
+            ${auditHtml}
+          </div>
+          <div class="item-action">
+            ${actionButtonHtml}
+          </div>
+        `;
+
+        registrationListElement.appendChild(listItem);
+      });
+
+      // Conecta evento de confirmação em 1 clique
+      document.querySelectorAll("[data-confirm-id]").forEach(button => {
+        button.addEventListener("click", () => {
+          const targetId = button.getAttribute("data-confirm-id");
+          confirmRegistration(targetId);
+        });
+      });
+    }
+
+    // Altera status para confirmado sem duplicar registro
+    function confirmRegistration(registrationId) {
+      const targetItem = registrations.find(item => item.id === registrationId);
+      if (!targetItem || targetItem.status === "confirmado") return;
+
+      targetItem.status = "confirmado";
+      targetItem.confirmedBy = "Triagem (T1)";
+      targetItem.confirmedAt = getCurrentTimestamp();
+
+      renderRegistrations();
+      showFeedback(`Inscrição ${targetItem.participantCode} (${targetItem.id}) confirmada por Triagem (T1) em ${targetItem.confirmedAt}.`);
+    }
+
+    // Impede duplicidade de código + atividade no cadastro
+    registrationForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const rawCode = participantCodeInput.value.trim().toUpperCase();
+      const selectedActivity = activitySelect.value;
+
+      if (!rawCode) {
+        showFeedback("Informe um código de participante (ex.: P06) para adicionar o pedido.");
+        participantCodeInput.focus();
+        return;
+      }
+
+      const duplicateFound = registrations.some(
+        item => item.participantCode === rawCode && item.activity === selectedActivity
+      );
+
+      if (duplicateFound) {
+        showFeedback(`Pedido duplicado bloqueado: ${rawCode} já possui inscrição registrada em "${selectedActivity}".`);
+        return;
+      }
+
+      const nextNumber = String(registrations.length + 1).padStart(3, "0");
+      const newRegistration = {
+        id: `REG-${nextNumber}`,
+        participantCode: rawCode,
+        activity: selectedActivity,
+        submittedAt: getCurrentTimestamp(),
+        status: "pendente",
+        confirmedBy: null,
+        confirmedAt: null
+      };
+
+      registrations.unshift(newRegistration);
+      participantCodeInput.value = "";
+      renderRegistrations();
+      showFeedback(`Pedido ${newRegistration.participantCode} adicionado com status Pendente (${newRegistration.id}).`);
+    });
+
+    // Filtros de visualização
+    filterButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        currentFilter = button.getAttribute("data-filter");
+        filterButtons.forEach(btn => btn.setAttribute("aria-pressed", String(btn === button)));
+        renderRegistrations();
+      });
+    });
+
+    // Inicializa painel
+    renderRegistrations();
+  </script>
+</body>
+</html>
